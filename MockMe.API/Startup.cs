@@ -7,7 +7,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.OpenApi;
 using MockMe.API.Services;
+using MockMe.API.Settings;
 using MockMe.Repository;
+using System;
 
 namespace MockMe.API
 {
@@ -45,12 +47,26 @@ namespace MockMe.API
             }, NullLoggerFactory.Instance);
             IMapper mapper = config.CreateMapper();
 
+
+            // Configure BupaSettings and register BookOwnerService
+            var bupaSettings = Configuration.GetSection("BupaSettings");
+            services.Configure<BupaSettings>(bupaSettings);
+            services.AddScoped<IBookOwnerService, BookOwnerService>();
+            services
+                .AddHttpClient("BupaClient", client =>
+                {
+                    client.BaseAddress = new Uri(bupaSettings["BaseUrl"]!);
+                })
+                .SetHandlerLifetime(TimeSpan.FromMinutes(5)); // Set lifetime to five minutes
+
+            services.AddScoped<IBookOwnerService, BookOwnerService>();
             services.AddScoped<ITradeService, TradeService>();
             services.AddScoped<ICountryService, TradeService>();
             services.AddScoped<IAssetService, TradeService>();
             services.AddSingleton<ITradeRepository, TradeRepository>();
 
             services.AddSwaggerGen(c => {
+                c.SwaggerDoc("bookowners", new OpenApiInfo { Title = "Book Owners API" });
                 c.SwaggerDoc("trade", new OpenApiInfo { Title = "Trade API" });
                 c.SwaggerDoc("file", new OpenApiInfo { Title = "File Upload API" });
             });
@@ -70,6 +86,7 @@ namespace MockMe.API
             {
                 c.DocumentTitle = "MockMe API";
                 c.RoutePrefix = string.Empty;
+                c.SwaggerEndpoint("/swagger/bookowners/swagger.json", "Book Owners API");
                 c.SwaggerEndpoint("/swagger/trade/swagger.json", "Trade API");
                 c.SwaggerEndpoint("/swagger/file/swagger.json", "File Upload API");
             });
