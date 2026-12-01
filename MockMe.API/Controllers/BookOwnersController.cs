@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using MockMe.API.Services;
 using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace MockMe.API.Controllers
@@ -20,7 +22,11 @@ namespace MockMe.API.Controllers
         public async Task<IActionResult> All()
         {
             var items = await _bookOwnerService.GetAllAsync();
-            return Ok(items);
+            var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            {
+                Converters = { new JsonStringEnumConverter() }
+            };
+            return new JsonResult(items, jsonOptions);
         }
     }
 }

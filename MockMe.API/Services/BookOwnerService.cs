@@ -61,8 +61,7 @@ namespace MockMe.API.Services
                 throw new ServiceException(response.StatusCode, $"GetAllAsync StatusCode: {response.StatusCode}");
             }
 
-            var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-            jsonOptions.Converters.Add(new JsonStringEnumConverter());
+            var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
             var bookOwners = await response.Content.ReadFromJsonAsync<List<BookOwner>>(jsonOptions, cancellationToken) ?? [];
 
             _logger.LogDebug("Retrieved {Count} book owners", bookOwners.Count);
