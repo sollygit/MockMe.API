@@ -1,7 +1,7 @@
 # MockMe Swagger API
 
-This RESTful API mocks trades data for for MockMeApp front-end.
+This RESTful API mocks book owners data for for React front-end.
 
-<img width="1520" height="729" alt="image" src="https://github.com/user-attachments/assets/28a17652-52d3-4198-9db8-9d2cf3773075" />
+<img width="1844" height="990" alt="image" src="https://github.com/user-attachments/assets/e89b3d2e-146f-4e96-b7c1-c3d3936df826" />
 
 
