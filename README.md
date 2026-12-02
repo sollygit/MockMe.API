@@ -1,4 +1,4 @@
-# MockMe Swagger API
+# Swagger API for book owners data
 
 This RESTful API mocks book owners data for for React front-end.
 
